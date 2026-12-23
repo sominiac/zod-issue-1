@@ -34,9 +34,11 @@ const schema = z.object({
     number: z.number().min(0),
 });
 
+const catchMapper = <T,>(ctx: z.core.$ZodCatchCtx) => ctx.value as T ?? undefined
+
 const schemaMapper = schema.extend({
-    text: schema.shape.text.optional().catch((ctx) => ctx.value as string ?? undefined),
-    number: schema.shape.number.optional().catch((ctx) => ctx.value as number ?? undefined),
+    text: schema.shape.text.optional().catch(catchMapper<string>),
+    number: schema.shape.number.optional().catch(catchMapper<number>),
 
 }).transform((data) => ({
     text: data.text,
