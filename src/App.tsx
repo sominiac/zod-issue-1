@@ -34,12 +34,22 @@ const schema = z.object({
     number: z.number().min(0),
 });
 
+const schemaMapper = schema.extend({
+    text: schema.shape.text.optional().catch((ctx) => ctx.value as string ?? undefined),
+    number: schema.shape.number.optional().catch((ctx) => ctx.value as number ?? undefined),
+
+}).transform((data) => ({
+    text: data.text,
+    number: data.number,
+}));
+
 type Values = { text?: string; number?: number };
 const values: Values = { number: -1 };
 
 export default function App() {
     const [submitted, setSubmitted] = useState<Values | null>(null);
-    const initialValues = schema.parse(values);
+    const initialValues = schemaMapper.parse(values);
+
     return (
         <Page>
             <Title>Пример формы</Title>
