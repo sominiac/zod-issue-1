@@ -1,6 +1,6 @@
 import type { TextFieldProps } from '@mui/material/TextField';
 import { useField } from 'formik';
-import { useCallback, useState, type ChangeEvent } from 'react';
+import {useCallback, useState, type ChangeEvent, useEffect} from 'react';
 import z from 'zod';
 import { TextField } from './text-field';
 
@@ -21,21 +21,29 @@ export function FormikNumberField({
         field.value ? `${field.value}` : ''
     );
     const error = Boolean(meta.touched && meta.error);
+    const setNormalizedValue = (value: string) => {
+        const normalizedValue = value.replace(/[^0-9.-]/g, '');
+        setStringValue(normalizedValue);
+        if (normalizedValue === '') {
+            helpers.setValue(undefined);
+            return;
+        }
+        const numberValue = z.coerce.number().safeParse(normalizedValue);
+        if (numberValue.success) {
+            helpers.setValue(numberValue.data);
+            return;
+        }
+        helpers.setValue(NaN);
+    }
+
+    useEffect(() => {
+        setNormalizedValue(String(field.value));
+    }, [field.value]);
+
     const handleChange = useCallback(
         (event: ChangeEvent<HTMLInputElement>) => {
             const { value } = event.target;
-            const normalizedValue = value.replace(/[^0-9.-]/g, '');
-            setStringValue(normalizedValue);
-            if (normalizedValue === '') {
-                helpers.setValue(undefined);
-                return;
-            }
-            const numberValue = z.coerce.number().safeParse(normalizedValue);
-            if (numberValue.success) {
-                helpers.setValue(numberValue.data);
-                return;
-            }
-            helpers.setValue(NaN);
+            setNormalizedValue(value);
         },
         [field.onChange, helpers.setValue]
     );
