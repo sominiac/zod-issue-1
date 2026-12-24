@@ -71,7 +71,7 @@ export default function App() {
     useEffect(() => {
         if (sources === ESources.SOURCE) setInitialValues(schema.parse(values))
         if (sources === ESources.EXAMPLE) setInitialValues(schemaMapper.parse(values))
-        if (sources === ESources.EXAMPLE2) setInitialValues(values2)
+        if (sources === ESources.EXAMPLE2) setInitialValues(schemaMapper.parse(values2))
     }, [sources]);
 
     useEffect(() => {
