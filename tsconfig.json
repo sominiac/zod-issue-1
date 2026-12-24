@@ -1,6 +1,6 @@
 {
     "compilerOptions": {
-        "erasableSyntaxOnly": true,
+        "erasableSyntaxOnly": false,
         "esModuleInterop": true,
         "isolatedModules": true,
         "jsx": "react-jsx",
